@@ -1,0 +1,79 @@
+# =============================================================================
+#  VOIX L - compilation Windows 64 bits automatique
+#
+#  1. compile "Voix L.exe" + "Voix L.vst3" avec Visual Studio (Release, x64)
+#  2. lance les tests du moteur audio (hauteur, niveaux, on/off, processeur)
+#  3. fabrique VoixL-Windows-x64.zip et le publie :
+#       - comme artefact du workflow
+#       - sur la branche "windows-build" (fichier VoixL-Windows-x64.zip)
+# =============================================================================
+name: Windows - Voix L
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer (Visual Studio x64, télécharge JUCE 8)
+        shell: pwsh
+        run: cmake -S . -B build -A x64
+
+      - name: Compiler (Release)
+        shell: pwsh
+        run: cmake --build build --config Release --parallel --target VoixL VoixLPlugin_VST3 voixl_tests
+
+      - name: Tests du moteur audio
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force rapport | Out-Null
+          & build\Release\voixl_tests.exe 2>&1 | Tee-Object rapport\tests_moteur.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Fabriquer le ZIP
+        shell: pwsh
+        run: |
+          $pkg = "VoixL-Windows-x64"
+          New-Item -ItemType Directory -Force $pkg | Out-Null
+          $exe = Get-ChildItem -Recurse -Filter "Voix L.exe" build\VoixL_artefacts | Select-Object -First 1
+          if ($null -eq $exe) { Write-Error "Voix L.exe introuvable"; exit 1 }
+          Copy-Item $exe.FullName "$pkg\"
+          $vst3 = "build\VoixLPlugin_artefacts\Release\VST3\Voix L.vst3"
+          if (Test-Path $vst3) { Copy-Item -Recurse $vst3 "$pkg\" }
+          Copy-Item "docs\GUIDE.md" "$pkg\GUIDE.md"
+          Copy-Item "docs\reglages_voixL_exemple.txt" "$pkg\"
+          Copy-Item "rapport\tests_moteur.txt" "$pkg\"
+          Compress-Archive -Path $pkg -DestinationPath "$pkg.zip" -Force
+          Get-Item "$pkg.zip" | Select-Object Name, Length
+
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoixL-Windows-x64
+          path: VoixL-Windows-x64.zip
+
+      - name: Publier sur la branche windows-build
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir publier
+          cp VoixL-Windows-x64.zip publier/
+          cp rapport/tests_moteur.txt publier/
+          cd publier
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -q -b windows-build
+          git add -A
+          git commit -q -m "Windows build ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" windows-build

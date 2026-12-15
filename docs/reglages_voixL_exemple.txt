@@ -1,0 +1,29 @@
+# =============================================================================
+#  VOIX L - réglages perso (optionnel)
+#
+#  Pour l'utiliser : renomme ce fichier en  reglages_voixL.txt  et mets-le
+#  à côté de "Voix L.exe" (ou dans Documents\Voix L). Relance l'appli.
+#  Enlève le # devant une ligne pour qu'elle compte.
+# =============================================================================
+
+# Hauteur de la voix en demi-tons (-5 = preset L ; -7 = encore plus grave)
+# demiTons = -5
+
+# "Taille" de la voix : négatif = plus gros / plus sombre
+# formantsDemiTons = -3
+
+# Côté métallique (0 à 1)
+# metalMix = 0.30
+
+# Côté robot (0 à 1)
+# robotMix = 0.10
+
+# Coupe les aigus comme un haut-parleur d'ordi (en Hz, plus bas = plus étouffé)
+# coupeHautHz = 5200
+
+# Porte de bruit : monte (ex. -40) si le bruit de fond passe, descends (ex. -60)
+# si le début de tes phrases est coupé
+# porteSeuilDb = -50
+
+# Volume final en dB
+# sortieDb = 0
