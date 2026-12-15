@@ -1,0 +1,26 @@
+Tests du moteur VOIX L
+-- 44100 Hz
+  OK    decaleur neutre : gain -0.04 dB (latence 896 ech. = 20.3 ms)
+  OK    hauteur : 150.0 Hz -> 112.4 Hz (-5.00 demi-tons, attendu -5)
+  OK    aucune valeur invalide (NaN/inf)
+  OK    crete de sortie 0.292 <= plafond 0.891
+  OK    silence -> silence (crete 0.000000)
+  OK    effet coupe = voix normale intacte
+  OK    processeur : 3.46 % d'un coeur
+-- 48000 Hz
+  OK    decaleur neutre : gain 0.02 dB (latence 896 ech. = 18.7 ms)
+  OK    hauteur : 150.0 Hz -> 112.4 Hz (-5.00 demi-tons, attendu -5)
+  OK    aucune valeur invalide (NaN/inf)
+  OK    crete de sortie 0.266 <= plafond 0.891
+  OK    silence -> silence (crete 0.000000)
+  OK    effet coupe = voix normale intacte
+  OK    processeur : 3.79 % d'un coeur
+-- 96000 Hz
+  OK    decaleur neutre : gain 0.02 dB (latence 1792 ech. = 18.7 ms)
+  OK    hauteur : 150.0 Hz -> 112.4 Hz (-5.00 demi-tons, attendu -5)
+  OK    aucune valeur invalide (NaN/inf)
+  OK    crete de sortie 0.137 <= plafond 0.891
+  OK    silence -> silence (crete 0.000000)
+  OK    effet coupe = voix normale intacte
+  OK    processeur : 7.87 % d'un coeur
+TOUS LES TESTS SONT OK
